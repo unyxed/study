@@ -54,6 +54,10 @@ Rectangle {
 
     Text {
       Layout.fillWidth: true
+      // Fixed two-line slot: one-line titles leave the second line blank so
+      // counts, progress and footer stay aligned across cards in a row.
+      Layout.preferredHeight: Math.ceil(Style.font.subtitle * 2.5)
+      verticalAlignment: Text.AlignTop
       textFormat: Text.PlainText
       text: card.course.title
       wrapMode: Text.Wrap
