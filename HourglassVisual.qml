@@ -2,8 +2,9 @@ import QtQuick
 import qs.Commons
 import qs.Commons as Commons
 
-// Sleek dot-matrix hourglass that drains top-down with a funnel, piles up
-// bottom-up in a pyramid, and streams accent-colored grains while running.
+// Sleek dot-matrix hourglass: rounded glass bulbs that pinch fast at the
+// neck, sand draining top-down and piling bottom-up in a pyramid, with
+// accent-colored grains streaming while running.
 // Geometry is built once; only the integer cell-state array updates on ticks.
 Item {
   id: root
@@ -83,9 +84,10 @@ Item {
         return 3
       }
       if (dist === 1) return 0
-      if (dist === 2) return 1
-      if (dist === 3) return 2
-      if (dist === 4) return 3
+      if (dist === 2) return 2
+      if (dist === 3) return 3
+      // Full-width shoulders (dist 4+): the bulb stays round at the top and
+      // pinches fast toward the neck instead of tapering like a triangle.
       return 4
     }
 
@@ -204,10 +206,10 @@ Item {
         y: modelData.y
         width: modelData.isFrame && !modelData.isLastCol ? root.cellSize + root.cellGap + 0.5 : root.cellSize
         height: root.cellSize
-        radius: root.compact ? 0 : Math.max(1, root.cellSize * 0.28)
+        radius: root.compact ? 0 : root.cellSize * 0.5
         antialiasing: !root.compact
         color: st === 2 ? root.accent : root.foreground
-        opacity: st === 0 ? (root.compact ? 0.22 : 0.14) : (st === 3 ? (root.compact ? 0.85 : 0.72) : 1.0)
+        opacity: st === 0 ? (root.compact ? 0.22 : 0.10) : (st === 3 ? (root.compact ? 0.85 : 0.62) : 1.0)
       }
     }
   }

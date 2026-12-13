@@ -519,7 +519,7 @@ Panel {
 
                 TimerView {
                   id: timerView
-                  width: Math.min(parent.width, Style.space(520))
+                  width: Math.min(parent.width, Style.space(480))
                   anchors.horizontalCenter: parent.horizontalCenter
                   timerMode: study.timerMode
                   timerPhase: study.timerPhase

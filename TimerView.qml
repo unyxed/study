@@ -64,7 +64,7 @@ Column {
     labelInput.focus = false
   }
 
-  spacing: Style.space(10)
+  spacing: Style.space(8)
 
   // Mode selector
   ButtonGroup {
@@ -89,7 +89,7 @@ Column {
   // Clock + animated Hourglass readout card
   BorderSurface {
     width: parent.width
-    implicitHeight: clockColumn.implicitHeight + Style.space(22)
+    implicitHeight: clockColumn.implicitHeight + Style.space(18)
     radius: Style.cornerRadius
     color: root.timerPhase === "done"
       ? Util.alpha(root.accent, 0.14)
@@ -104,17 +104,17 @@ Column {
       id: clockColumn
       width: parent.width - Style.space(24)
       anchors.centerIn: parent
-      spacing: Style.space(10)
+      spacing: Style.space(8)
 
       Row {
         id: heroRow
         anchors.horizontalCenter: parent.horizontalCenter
-        spacing: Style.space(16)
+        spacing: Style.space(12)
 
         HourglassVisual {
           id: heroHourglass
           anchors.verticalCenter: parent.verticalCenter
-          size: Style.space(62)
+          size: Style.space(56)
           remaining: root.remainingFraction
           pouring: root.timerPhase === "running"
           done: root.timerPhase === "done"
@@ -133,7 +133,7 @@ Column {
             text: root.clockText
             color: root.timerPhase === "done" ? root.accent : root.foreground
             font.family: root.fontFamily
-            font.pixelSize: Math.round(Style.font.displayLarge * 1.15)
+            font.pixelSize: Style.font.displayLarge
             font.bold: true
           }
 
