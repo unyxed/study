@@ -98,6 +98,10 @@ def build_argv(config, media_path, start, sock, options=(), secret_fd=None):
     player = config["player"]
     return ([player["command"],
              "--force-window=immediate",
+             # gpu-next (Vulkan) loses its Wayland surface on NVIDIA systems
+             # (VK_ERROR_SURFACE_LOST_KHR, instant EOF or a 100% CPU spin), so
+             # pin the OpenGL renderer, which plays fine here.
+             "--vo=gpu",
              f"--input-ipc-server={sock}",
              f"--start={float(start):.3f}",
              # state.json is the only source of positions; mpv's watch_later would fight it.
