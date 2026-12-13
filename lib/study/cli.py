@@ -321,7 +321,8 @@ def resume(course_id):
 
 
 def _sync_study(course_id, course_title, played_seconds):
-    """Add watched mpv seconds for `course_id` into Study's daily Summary & Heatmap store."""
+    """Add watched mpv seconds for `course_id` into Study's daily Summary & Heatmap store.
+    Collection chapters report under their parent course id, so one course gets one clock."""
     secs = int(round(max(0.0, float(played_seconds or 0))))
     if secs <= 0 or not course_id:
         return
@@ -330,7 +331,7 @@ def _sync_study(course_id, course_title, played_seconds):
     os.makedirs(data_dir, exist_ok=True)
     today = store.local_day()
     session_id = f"mpv:{today}:{course_id}"
-    label = (str(course_title or "Course").replace("\n", " ").strip()[:40]) or "Course"
+    label = (str(course_title or "Course").replace("\n", " ")[:40].strip()) or "Course"
     lock_file = os.path.join(data_dir, ".lock")
     import fcntl, time as _time
     with open(lock_file, "a+", encoding="utf-8") as lf:
@@ -378,8 +379,16 @@ def cmd_report(args):
         emit({"ignored": True})
         return
     entry = scan.lesson_index(cache).get(lesson_id)
-    course_id = entry[1]["id"] if entry else ""
-    course_title = entry[1]["title"] if entry else "Course"
+    course = entry[1] if entry else {}
+    course_id = course.get("id", "")
+    course_title = course.get("title") or "Course"
+    folder_id = course.get("folderId", "")
+    if folder_id and folder_id != course_id:
+        # A collection chapter (e.g. one NeetCode module): track time against
+        # the whole parent course, not each chapter individually.
+        course_id = folder_id
+        course_title = course.get("topic") or scan.course_title(
+            folder_id.split(":", 1)[1].rsplit("/", 1)[-1])
     with store.transaction() as docs:
         applied = progress.apply_report(docs.state, lesson_id, course_id, args.pos, args.duration, args.played,
                                         args.seq, args.eof, docs.config["seenThreshold"], keep_last=args.keep_last)
