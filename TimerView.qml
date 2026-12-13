@@ -64,7 +64,7 @@ Column {
     labelInput.focus = false
   }
 
-  spacing: Style.space(8)
+  spacing: Style.space(12)
 
   // Mode selector
   ButtonGroup {
@@ -89,7 +89,7 @@ Column {
   // Clock + animated Hourglass readout card
   BorderSurface {
     width: parent.width
-    implicitHeight: clockColumn.implicitHeight + Style.space(18)
+    implicitHeight: clockColumn.implicitHeight + Style.space(32)
     radius: Style.cornerRadius
     color: root.timerPhase === "done"
       ? Util.alpha(root.accent, 0.14)
@@ -104,17 +104,17 @@ Column {
       id: clockColumn
       width: parent.width - Style.space(24)
       anchors.centerIn: parent
-      spacing: Style.space(8)
+      spacing: Style.space(12)
 
       Row {
         id: heroRow
         anchors.horizontalCenter: parent.horizontalCenter
-        spacing: Style.space(12)
+        spacing: Style.space(20)
 
         HourglassVisual {
           id: heroHourglass
           anchors.verticalCenter: parent.verticalCenter
-          size: Style.space(56)
+          size: Style.space(110)
           remaining: root.remainingFraction
           pouring: root.timerPhase === "running"
           done: root.timerPhase === "done"
@@ -133,7 +133,7 @@ Column {
             text: root.clockText
             color: root.timerPhase === "done" ? root.accent : root.foreground
             font.family: root.fontFamily
-            font.pixelSize: Style.font.displayLarge
+            font.pixelSize: Math.round(Style.font.displayLarge * 1.5)
             font.bold: true
           }
 
@@ -206,7 +206,7 @@ Column {
       bordered: true
       foreground: root.foreground
       fontFamily: root.fontFamily
-      size: Style.space(24)
+      size: Style.space(30)
       onClicked: {
         if (root.timerMode === "break") root.breakMinutesSelected(Math.max(1, root.breakMinutes - 1))
         else root.focusMinutesSelected(Math.max(5, root.focusMinutes - 5))
@@ -225,9 +225,9 @@ Column {
         foreground: root.foreground
         accent: root.accent
         fontFamily: root.fontFamily
-        fontSize: Style.font.caption
-        horizontalPadding: Style.space(8)
-        verticalPadding: Style.space(4)
+        fontSize: Style.font.bodySmall
+        horizontalPadding: Style.space(12)
+        verticalPadding: Style.space(8)
         onClicked: {
           if (root.timerMode === "break") root.breakMinutesSelected(modelData)
           else root.focusMinutesSelected(modelData)
@@ -241,7 +241,7 @@ Column {
       bordered: true
       foreground: root.foreground
       fontFamily: root.fontFamily
-      size: Style.space(24)
+      size: Style.space(30)
       onClicked: {
         if (root.timerMode === "break") root.breakMinutesSelected(Math.min(60, root.breakMinutes + 1))
         else root.focusMinutesSelected(Math.min(240, root.focusMinutes + 5))
@@ -257,7 +257,7 @@ Column {
 
     Flow {
       width: parent.width
-      spacing: Style.space(4)
+      spacing: Style.space(6)
 
       Repeater {
         model: root.recentLabels
@@ -270,9 +270,9 @@ Column {
           foreground: root.foreground
           accent: root.accent
           fontFamily: root.fontFamily
-          fontSize: Style.font.caption
-          horizontalPadding: Style.space(7)
-          verticalPadding: Style.space(2)
+          fontSize: Style.font.bodySmall
+          horizontalPadding: Style.space(11)
+          verticalPadding: Style.space(5)
           onClicked: root.labelChangedRequested(modelData)
         }
       }
@@ -284,7 +284,7 @@ Column {
         hoverColor: root.accent
         fontFamily: root.fontFamily
         bordered: root.areaEditorMode === "add"
-        size: Style.space(22)
+        size: Style.space(26)
         onClicked: {
           if (root.areaEditorMode === "add") {
             root.areaEditorMode = ""
@@ -305,7 +305,7 @@ Column {
         hoverColor: root.accent
         fontFamily: root.fontFamily
         bordered: root.areaEditorMode === "rename"
-        size: Style.space(22)
+        size: Style.space(26)
         onClicked: {
           if (root.areaEditorMode === "rename") {
             root.areaEditorMode = ""
@@ -328,7 +328,7 @@ Column {
         foreground: Util.alpha(root.foreground, 0.62)
         hoverColor: root.urgent
         fontFamily: root.fontFamily
-        size: Style.space(22)
+        size: Style.space(26)
         onClicked: {
           root.areaEditorMode = ""
           root.areaRemovedRequested(root.timerLabel)
@@ -373,7 +373,7 @@ Column {
   // Primary action controls
   Row {
     anchors.horizontalCenter: parent.horizontalCenter
-    spacing: Style.space(6)
+    spacing: Style.space(8)
 
     Button {
       text: root.timerPhase === "running"
@@ -385,7 +385,9 @@ Column {
       foreground: root.foreground
       accent: root.accent
       fontFamily: root.fontFamily
-      fontSize: Style.font.bodySmall
+      fontSize: Style.font.body
+      horizontalPadding: Style.space(14)
+      verticalPadding: Style.space(8)
       onClicked: root.toggleStartPauseRequested()
     }
 
@@ -399,7 +401,9 @@ Column {
       foreground: root.foreground
       accent: root.accent
       fontFamily: root.fontFamily
-      fontSize: Style.font.bodySmall
+      fontSize: Style.font.body
+      horizontalPadding: Style.space(14)
+      verticalPadding: Style.space(8)
       onClicked: root.logNowRequested()
     }
 
@@ -411,7 +415,9 @@ Column {
       foreground: root.foreground
       accent: root.accent
       fontFamily: root.fontFamily
-      fontSize: Style.font.bodySmall
+      fontSize: Style.font.body
+      horizontalPadding: Style.space(14)
+      verticalPadding: Style.space(8)
       onClicked: root.resetRequested()
     }
   }

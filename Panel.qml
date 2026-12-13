@@ -515,12 +515,14 @@ Panel {
               Item {
                 id: timerHolder
                 width: timerFlick.width
-                implicitHeight: timerView.implicitHeight
+                implicitHeight: Math.max(timerView.implicitHeight, timerFlick.height)
+                  height: implicitHeight
 
                 TimerView {
                   id: timerView
-                  width: Math.min(parent.width, Style.space(480))
+                  width: Math.min(parent.width, Style.space(560))
                   anchors.horizontalCenter: parent.horizontalCenter
+                  anchors.verticalCenter: parent.verticalCenter
                   timerMode: study.timerMode
                   timerPhase: study.timerPhase
                   completedMode: study.completedMode
