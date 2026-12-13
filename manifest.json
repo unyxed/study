@@ -1,0 +1,61 @@
+{
+  "schemaVersion": 1,
+  "id": "unyxed.study",
+  "name": "Study",
+  "version": "1.0.0",
+  "author": "unyxed",
+  "license": "MIT",
+  "description": "Habits, consistency heatmap, animated hourglass focus timer, Day/Week/Month summary, tagged tasks, and ~/Learning/courses video roadmaps with mpv & YouTube/Vimeo support.",
+  "kinds": [
+    "service",
+    "bar-widget"
+  ],
+  "entryPoints": {
+    "service": "Service.qml",
+    "barWidget": "BarWidget.qml"
+  },
+  "barWidget": {
+    "displayName": "Study",
+    "description": "Habits, consistency heatmap, hourglass focus timer, tagged tasks, and ~/Learning/courses roadmaps.",
+    "category": "Productivity",
+    "aliases": [
+      "study",
+      "learn",
+      "habit",
+      "consistency",
+      "heatmap",
+      "timer",
+      "pomodoro",
+      "tasks",
+      "todo",
+      "courses",
+      "focus"
+    ],
+    "allowMultiple": false,
+    "defaultSection": "right",
+    "defaults": {
+      "focusMinutes": 25,
+      "breakMinutes": 5
+    },
+    "schema": [
+      {
+        "key": "focusMinutes",
+        "type": "integer",
+        "label": "Default focus duration (minutes)",
+        "min": 1,
+        "max": 240,
+        "step": 5,
+        "defaultValue": 25
+      },
+      {
+        "key": "breakMinutes",
+        "type": "integer",
+        "label": "Default break duration (minutes)",
+        "min": 1,
+        "max": 60,
+        "step": 1,
+        "defaultValue": 5
+      }
+    ]
+  }
+}
