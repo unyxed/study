@@ -177,7 +177,10 @@ def walk_root(root_id, root_path, layouts, skip=()):
         with_videos = [s for s in sub_dirs if _has_videos(s.path)]
         if not direct and not with_videos:
             continue
-        detected = "course" if direct or len(with_videos) < 2 else "collection"
+        # One folder, one course: subfolders become chapters (lesson groups)
+        # inside it. A folder can still opt back into per-subfolder courses
+        # with a "collection" layout override.
+        detected = "course"
         folders[folder_id] = detected
         layout = layouts.get(folder_id)
         if layout not in ("course", "collection"):
