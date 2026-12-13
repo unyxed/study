@@ -230,7 +230,20 @@ function dayMinutesMap(sessions) {
   return map
 }
 
-function dayStats(dateKey, habits, habitLogs, minutesForDay) {
+// Watch-time minutes per day: sessions the video backend filed (ids start
+// with "mpv:"). Watching a course counts toward consistency on its own.
+function dayStudyMinutesMap(sessions) {
+  var map = {}
+  var list = Array.isArray(sessions) ? sessions : []
+  for (var i = 0; i < list.length; i++) {
+    if (String(list[i].id || "").indexOf("mpv:") !== 0) continue
+    var d = list[i].date
+    map[d] = (map[d] || 0) + (Number(list[i].seconds) || 0) / 60
+  }
+  return map
+}
+
+function dayStats(dateKey, habits, habitLogs, minutesForDay, studyMins) {
   var allHabits = Array.isArray(habits) ? habits : []
   var logs = habitLogs || {}
   var doneIds = Array.isArray(logs[dateKey]) ? logs[dateKey] : []
@@ -248,6 +261,7 @@ function dayStats(dateKey, habits, habitLogs, minutesForDay) {
   // If user checked a habit on a day before its createdDate, include it in denominator
   totalOnDay = Math.max(totalOnDay, doneCount)
   var mins = Math.round(minutesForDay || 0)
+  var study = Math.round(studyMins || 0)
   var ratio = totalOnDay > 0 ? Math.min(1, doneCount / totalOnDay) : 0
 
   var level = 0
@@ -265,6 +279,9 @@ function dayStats(dateKey, habits, habitLogs, minutesForDay) {
     else if (mins > 0) level = 1
   }
 
+  // Any course watching counts: studying keeps the streak alive even below
+  // the 15-minute bar, and always lights the cell.
+  if (study > 0 && level === 0) level = 1
   return {
     date: dateKey,
     doneCount: doneCount,
@@ -272,13 +289,14 @@ function dayStats(dateKey, habits, habitLogs, minutesForDay) {
     minutes: mins,
     ratio: ratio,
     level: level,
-    active: doneCount > 0 || mins >= 15
+    active: doneCount > 0 || mins >= 15 || study > 0
   }
 }
 
 function buildHeatmap(store, todayKey, weeks) {
   var w = weeks || HEATMAP_WEEKS
   var minMap = dayMinutesMap(store.sessions)
+  var studyMap = dayStudyMinutesMap(store.sessions)
   var habits = store.habits || []
   var habitLogs = store.habitLogs || {}
 
@@ -304,7 +322,7 @@ function buildHeatmap(store, todayKey, weeks) {
         level: 0
       })
     } else {
-      var st = dayStats(key, habits, habitLogs, minMap[key] || 0)
+      var st = dayStats(key, habits, habitLogs, minMap[key] || 0, studyMap[key] || 0)
       st.future = false
       st.isToday = (key === todayKey)
       cells.push(st)
@@ -313,10 +331,10 @@ function buildHeatmap(store, todayKey, weeks) {
 
   // Compute current & best overall consistency streaks
   var currentStreak = 0
-  var todayStats = dayStats(todayKey, habits, habitLogs, minMap[todayKey] || 0)
+  var todayStats = dayStats(todayKey, habits, habitLogs, minMap[todayKey] || 0, studyMap[todayKey] || 0)
   var cursor = todayStats.active ? todayKey : addDaysToKey(todayKey, -1)
   for (var s = 0; s < 365; s++) {
-    var ds = dayStats(cursor, habits, habitLogs, minMap[cursor] || 0)
+    var ds = dayStats(cursor, habits, habitLogs, minMap[cursor] || 0, studyMap[cursor] || 0)
     if (!ds.active) break
     currentStreak++
     cursor = addDaysToKey(cursor, -1)
@@ -326,7 +344,7 @@ function buildHeatmap(store, todayKey, weeks) {
   var run = 0
   for (var b = 364; b >= 0; b--) {
     var bk = addDaysToKey(todayKey, -b)
-    var bs = dayStats(bk, habits, habitLogs, minMap[bk] || 0)
+    var bs = dayStats(bk, habits, habitLogs, minMap[bk] || 0, studyMap[bk] || 0)
     if (bs.active) {
       run++
       if (run > bestStreak) bestStreak = run
@@ -388,11 +406,12 @@ function periodSummary(store, todayKey, period) {
   var habits = store.habits || []
   var habitLogs = store.habitLogs || {}
   var minMap = dayMinutesMap(sessions)
+  var studyMap = dayStudyMinutesMap(sessions)
   var sumRatio = 0
   var countedDays = 0
   for (var d = 0; d < days; d++) {
     var dk = addDaysToKey(todayKey, -d)
-    var st = dayStats(dk, habits, habitLogs, minMap[dk] || 0)
+    var st = dayStats(dk, habits, habitLogs, minMap[dk] || 0, studyMap[dk] || 0)
     if (st.totalHabits > 0) {
       sumRatio += st.ratio
       countedDays++
